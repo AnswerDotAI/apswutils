@@ -1,3 +1,10 @@
+"""APSW-backed SQLite database, table, and view API forked from `sqlite-utils`.
+
+Provides `Database`, `Table`, `View`, `Queryable`, and `SQLExpr` over `apsw` with WAL mode, foreign keys, recursive triggers, and busy timeout enabled by default. See the README for usage examples and differences from `sqlite-utils`.
+"""
+# - order: 1
+# - title: Database and tables
+
 # This file is from sqlite-utils and copyright and license is the same as that project
 __all__ = ['Database', 'Queryable', 'Table', 'View', 'SQLExpr']
 

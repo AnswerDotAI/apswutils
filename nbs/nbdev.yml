@@ -1,9 +1,0 @@
-project:
-  output-dir: _docs
-
-website:
-  title: "apswutils"
-  site-url: "https://AnswerDotAI.github.io/apswutils"
-  description: "A fork of sqlite-utils with CLI etc removed and and using apsw as the sqlite interface"
-  repo-branch: main
-  repo-url: "https://github.com/AnswerDotAI/apswutils"
