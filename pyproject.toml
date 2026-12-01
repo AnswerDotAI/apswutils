@@ -18,7 +18,7 @@ dependencies = ['fastcore', 'apsw']
 Repository = "https://github.com/AnswerDotAI/apswutils"
 Documentation = "https://AnswerDotAI.github.io/apswutils/"
 
-[project.entry-points.nbdev]
+[project.entry-points.fastship]
 apswutils = "apswutils._modidx:d"
 
 [tool.setuptools.dynamic]
