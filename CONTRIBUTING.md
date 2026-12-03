@@ -5,7 +5,7 @@ https://docs.fast.ai/dev/style.html) first. (Note that we don't follow PEP8, but
 
 ## Updating README.md
 
-Similar to updating Python source code files, to update the `README.md` file you will need to edit a notebook file, specifically `nbs/index.ipynb`.
+Similar to updating Python source code files, to update the `README.md` file you will need to edit a notebook file, specifically `ship/index.ipynb`.
 
 However, there are a couple of extra dependencies that you need to install first in order to make this work properly. Go to the directory you cloned the repo to, and type:
 
@@ -13,16 +13,10 @@ However, there are a couple of extra dependencies that you need to install first
 pip install -e '.[dev]'
 ```
 
-And install quarto too:
+Then, after you make subsequent changes to `ship/index.ipynb`, run the following from the repo's root directory to (re)build `README.md`:
 
 ```
-nbdev_install_quarto
-```
-
-Then, after you make subsequent changes to `nbs/index.ipynb`, run the following from the repo's root directory to (re)build `README.md`:
-
-```
-nbdev_readme
+ship-readme
 ```
 
 ## Did you find a bug?
@@ -47,5 +41,5 @@ nbdev_readme
 
 ## Do you want to contribute to the documentation?
 
-* Docs are automatically created from the notebooks in the nbs folder.
+* Docs are automatically created from the notebooks in the ship folder.
 
