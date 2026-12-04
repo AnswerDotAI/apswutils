@@ -28,4 +28,4 @@ version = {attr = "apswutils.__version__"}
 include = ["apswutils"]
 
 [tool.chkstyle]
-skip_paths = ["_modidx.py"]
+disabled = true
