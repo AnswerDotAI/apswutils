@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apswutils"
-dynamic = ["version"]
 description = "A fork of sqlite-minutils for apsw"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +12,7 @@ authors = [{name = "Daniel and Audrey Roy Greenfeld, and Jeremy Howard", email =
 keywords = ['python', 'sqlite', 'apsw']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore', 'apsw']
+version = "0.1.3"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/apswutils"
@@ -20,9 +20,6 @@ Documentation = "https://AnswerDotAI.github.io/apswutils/"
 
 [project.entry-points.fastship]
 apswutils = "apswutils._modidx:d"
-
-[tool.setuptools.dynamic]
-version = {attr = "apswutils.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["apswutils"]
