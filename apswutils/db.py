@@ -2773,6 +2773,7 @@ class Table(Queryable):
         num_records_processed,
         replace,
         ignore,
+        upsert_scope=(),
     ):
         # Caching of table converted conversions from a dict to a tuple. Convert it back
         if isinstance(conversions, Tuple): conversions = dict(conversions)
@@ -2784,6 +2785,9 @@ class Table(Queryable):
         if hash_id_columns and hash_id is None:
             hash_id = "id"
         extracts = resolve_extracts(extracts)
+        pks = [pk] if isinstance(pk, str) else pk
+        if any(k in conversions or k in extracts for k in upsert_scope):
+            raise ValueError("Cannot transform upsert scope columns")
         for record in chunk:
             record_values = []
             for key in all_columns:
@@ -2804,11 +2808,7 @@ class Table(Queryable):
             values.append(record_values)
 
         queries_and_params = []
-        if upsert:
-            if isinstance(pk, str):
-                pks = [pk]
-            else:
-                pks = pk
+        if upsert and not upsert_scope:
             self.last_pk = None
             for record_values in values:
                 record = dict(zip(all_columns, record_values))
@@ -2850,28 +2850,19 @@ class Table(Queryable):
                         self.last_pk = self.last_pk[0]
 
         else:
-            or_what = ""
-            if replace:
-                or_what = "OR REPLACE "
-            elif ignore:
-                or_what = "OR IGNORE "
-            sql = """
-                INSERT {or_what}INTO [{table}] ({columns}) VALUES {rows} RETURNING *;
-            """.strip().format(
-                or_what=or_what,
-                table=self.name,
-                columns=", ".join("[{}]".format(c) for c in all_columns),
-                rows=", ".join(
-                    "({placeholders})".format(
-                        placeholders=", ".join(
-                            [conversions.get(col, "?") for col in all_columns]
-                        )
-                    )
-                    for record in chunk
-                ),
-            )
-            flat_values = list(itertools.chain(*values))
-            queries_and_params = [(sql, flat_values)]
+            or_what = "OR REPLACE " if replace else "OR IGNORE " if ignore else ""
+            cols = ", ".join(f"[{col}]" for col in all_columns)
+            params = ", ".join(conversions.get(col, "?") for col in all_columns)
+            rows = ", ".join(f"({params})" for _ in values)
+            sql = f"INSERT {or_what}INTO [{self.name}] ({cols}) VALUES {rows}"
+            if upsert_scope:
+                for col in (*pks, *upsert_scope):
+                    if col not in all_columns: raise KeyError(col)
+                target = ", ".join(f"[{col}]" for col in pks)
+                changes = ", ".join(f"[{col}] = excluded.[{col}]" for col in all_columns)
+                scope = " AND ".join(f"[{col}] IS excluded.[{col}]" for col in upsert_scope)
+                sql += f" ON CONFLICT ({target}) DO UPDATE SET {changes} WHERE {scope}"
+            queries_and_params = [(sql + " RETURNING *;", list(itertools.chain(*values)))]
         return queries_and_params
 
     def insert_chunk(
@@ -2889,6 +2880,7 @@ class Table(Queryable):
         num_records_processed,
         replace,
         ignore,
+        upsert_scope=(),
     ) -> List[Dict]:
         queries_and_params = self.build_insert_queries_and_params(
             extracts,
@@ -2903,6 +2895,7 @@ class Table(Queryable):
             num_records_processed,
             replace,
             ignore,
+            upsert_scope,
         )
 
         records = []
@@ -2936,6 +2929,7 @@ class Table(Queryable):
                         num_records_processed,
                         replace,
                         ignore,
+                        upsert_scope,
                     ))
 
                     records.extend(self.insert_chunk(
@@ -2952,10 +2946,14 @@ class Table(Queryable):
                         num_records_processed,
                         replace,
                         ignore,
+                        upsert_scope,
                     ))
 
                 else:
                     raise
+            if upsert_scope and not records:
+                self.result = []
+                raise NotFoundError(self.name)
             if num_records_processed == 1:
                 if upsert and isinstance(pk, (List, Tuple)) and len(records) == 1:
                     self.last_pk = tuple([y for x,y in records[0].items() if x in pk])
@@ -3065,10 +3063,12 @@ class Table(Queryable):
         upsert=False,
         analyze=False,
         strict=DEFAULT,
+        upsert_scope=(),
     ) -> "Table":
         """
         Like ``.insert()`` but takes a list of records and ensures that the table that it creates (if table does not exist) has columns for ALL of that data.
 
+        With ``upsert=True``, pass ``upsert_scope`` column names to require matching values on conflict. Scoped upserts accept one row and raise ``NotFoundError`` on a mismatch.
         Use ``analyze=True`` to run ``ANALYZE`` after the insert has completed.
         """
         pk = self.value_or_default("pk", pk)
@@ -3115,6 +3115,10 @@ class Table(Queryable):
             first_record = next(records)
         except StopIteration:
             return self  # It was an empty list
+        if upsert_scope:
+            if not upsert or truncate or replace or ignore:
+                raise ValueError("upsert_scope requires upsert=True without truncate, replace or ignore")
+            if next(records, None) is not None: raise NotImplementedError("Scoped upserts accept only one row")
         num_columns = len(first_record.keys())
         assert (
             num_columns <= SQLITE_MAX_VARS
@@ -3173,6 +3177,7 @@ class Table(Queryable):
                 num_records_processed,
                 replace,
                 ignore,
+                upsert_scope,
             ))
 
         if analyze:
