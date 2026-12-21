@@ -1,5 +1,13 @@
 # Release notes
 
+<!-- do not remove -->
+
+## 0.1.3
+
+### New Features
+
+- Support scoped SQLite upserts ([#30](https://github.com/AnswerDotAI/apswutils/pull/30)), thanks to [@jph00](https://github.com/jph00)
+
 ## 0.1.2
 
 - Fix SQLExpr repr
@@ -33,4 +41,3 @@
 ## 0.0.1
 
 Initial release.
-
