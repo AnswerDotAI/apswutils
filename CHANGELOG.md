@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.4
+
+### Bug Fixes
+
+- Preserve schema defaults and return the correct rows after upserts ([#31](https://github.com/AnswerDotAI/apswutils/pull/31)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.3
 
 ### New Features
