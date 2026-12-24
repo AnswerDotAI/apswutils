@@ -1,4 +1,4 @@
-from apswutils.db import PrimaryKeyRequired
+from apswutils.db import NotFoundError, PrimaryKeyRequired
 import pytest
 
 
@@ -11,22 +11,29 @@ def test_upsert(fresh_db):
     # Check the database itself
     assert list(table.rows) == [{"id": 1, "name": "Cleo", "age": 5}]
     assert table.last_pk == 1
+    from apsw import ConstraintError
+    table.create_index(["name"], unique=True)
+    with pytest.raises(ConstraintError): fresh_db.table("table", replace=True).upsert({"id": 2, "name": "Cleo"}, pk="id")
+    assert table.count == 1 and table.get(1)["name"] == "Cleo"
 
 
-def test_upsert_all(fresh_db):
+def test_upsert_implicit_rowid(fresh_db):
+    table = fresh_db["dogs"].insert({"name": "Cleo"})
+    table.upsert({"rowid": table.last_pk, "name": "Nixie"}, pk=table.pks)
+    assert table.result == list(table.rows) == [{"name": "Nixie"}]
+    table.upsert({"rowid": 2, "name": "Cleo"}, pk=table.pks)
+    assert table.result == [{"name": "Cleo"}]
+
+
+@pytest.mark.parametrize("batch_size", [1, 2])
+def test_upsert_all(fresh_db, batch_size):
     table = fresh_db["table"]
-    table.upsert_all([{"id": 1, "name": "Cleo"}, {"id": 2, "name": "Nixie"}], pk="id")
-    table.upsert_all([{"id": 1, "age": 5}, {"id": 2, "age": 5}], pk="id", alter=True)
-    # Check the returned value
-    assert table.result == [
-        {"id": 1, "name": "Cleo", "age": 5},
-        {"id": 2, "name": "Nixie", "age": 5},
-    ]
-    # Check the database itself
-    assert list(table.rows) == [
-        {"id": 1, "name": "Cleo", "age": 5},
-        {"id": 2, "name": "Nixie", "age": 5},
-    ]
+    table.upsert_all([{"id": 1, "name": "Cleo"}, {"id": 2, "name": "Nixie"}], pk="id", batch_size=batch_size)
+    assert table.last_pk is None
+    table.upsert_all([{"id": 1, "age": 4}, {"id": 2, "age": 5}], pk="id", alter=True)
+    assert table.result == list(table.rows) == [{"id": 1, "name": "Cleo", "age": 4}, {"id": 2, "name": "Nixie", "age": 5}]
+    table.upsert_all([{"id": 1, "age": 6}, {"id": 2, "name": "Pixie"}], pk="id", batch_size=batch_size)
+    assert table.result == list(table.rows) == [{"id": 1, "name": "Cleo", "age": 6}, {"id": 2, "name": "Pixie", "age": 5}]
     assert table.last_pk is None
 
 
@@ -38,6 +45,7 @@ def test_upsert_all_single_column(fresh_db):
     # Check the database itself
     assert list(table.rows) == [{"name": "Cleo"}]
     assert table.pks == ["name"]
+    assert table.last_pk == "Cleo"
 
 
 def test_upsert_all_not_null(fresh_db):
@@ -51,6 +59,18 @@ def test_upsert_all_not_null(fresh_db):
     assert fresh_db["comments"].result == [{"id": 1, "name": "Cleo"}]
     # Check the database itself
     assert list(fresh_db["comments"].rows) == [{"id": 1, "name": "Cleo"}]
+    table = fresh_db["comments"]
+    table.upsert({"id": 2, "name": "Nixie"}, pk="id")
+    assert table.result == [{"id": 2, "name": "Nixie"}]
+    table.upsert({"id": 2, "age": 5}, pk="id", alter=True)
+    assert table.result == [{"id": 2, "name": "Nixie", "age": 5}]
+    with pytest.raises(NotFoundError): table.upsert({"id": 3, "age": 5}, pk="id")
+
+    tasks = fresh_db["tasks"].insert(dict(id=1, owner="Alice", title="Plan", done=0), pk="id", not_null=["title"])
+    def finish(owner): tasks.insert_all([dict(id=1, owner=owner, done=1)], pk="id", upsert=True, upsert_scope=["owner"])
+    with pytest.raises(NotFoundError): finish("Bob")
+    finish("Alice")
+    assert tasks.result == [dict(id=1, owner="Alice", title="Plan", done=1)]
 
 
 def test_upsert_error_if_no_pk(fresh_db):
