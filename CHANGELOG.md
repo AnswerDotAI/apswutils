@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.5
+
+### Bug Fixes
+
+- Preserve SQLite defaults in mixed batches and generated keys during schema changes ([#32](https://github.com/AnswerDotAI/apswutils/pull/32)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.4
 
 ### Bug Fixes
