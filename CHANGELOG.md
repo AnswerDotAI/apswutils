@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.6
+
+### Bug Fixes
+
+- Share SQLite implementation and fix scoped writes ([#33](https://github.com/AnswerDotAI/apswutils/pull/33)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.5
 
 ### Bug Fixes
