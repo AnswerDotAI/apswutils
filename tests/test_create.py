@@ -471,25 +471,19 @@ def test_add_foreign_keys(fresh_db):
 
 
 def test_add_column_foreign_key(fresh_db):
-    fresh_db.create_table("dogs", {"name": str})
-    fresh_db.create_table("breeds", {"name": str}, pk='rowid')
-    fresh_db["dogs"].add_column("breed_id", fk="breeds")
-    assert fresh_db["dogs"].schema == (
-        'CREATE TABLE "dogs" (\n'
-        "   [name] TEXT,\n"
-        "   [breed_id] INTEGER REFERENCES [breeds]([rowid]) ON UPDATE CASCADE ON DELETE CASCADE\n"
-        ")"
-    )
-    # And again with an explicit primary key column
-    fresh_db.create_table("subbreeds", {"name": str, "primkey": str}, pk="primkey")
-    fresh_db["dogs"].add_column("subbreed_id", fk="subbreeds")
-    assert fresh_db["dogs"].schema == (
-        'CREATE TABLE "dogs" (\n'
-        "   [name] TEXT,\n"
-        "   [breed_id] INTEGER REFERENCES [breeds]([rowid]) ON UPDATE CASCADE ON DELETE CASCADE,\n"
-        "   [subbreed_id] TEXT REFERENCES [subbreeds]([primkey]) ON UPDATE CASCADE ON DELETE CASCADE\n"
-        ")"
-    )
+    dogs = fresh_db["dogs"].insert({"name": "Fido"})
+    breeds = fresh_db["breeds"].insert({"code": "gsd"}, pk="code")
+    fresh_db["owners"].insert({"name": "Pat"}, pk="rowid")
+    dogs.add_column("owner_id", fk="owners", not_null_default=1)
+    assert dogs.get(1)["owner_id"] == 1 and ForeignKey("dogs", "owner_id", "owners", "rowid") in dogs.foreign_keys
+    fresh_db.execute("CREATE TRIGGER protect BEFORE UPDATE OF name ON dogs BEGIN SELECT RAISE(IGNORE); END")
+    dogs.add_column("breed_id", fk="breeds")
+    assert "protect" in dogs.triggers_dict and dogs.columns_dict["breed_id"] is str
+    dogs.update(1, {"breed_id": "gsd"})
+    fresh_db.execute("UPDATE breeds SET code = 'GSD'")
+    assert dogs.get(1)["breed_id"] == "GSD"
+    breeds.delete("GSD")
+    assert not dogs.count
 
 
 def test_add_foreign_key_guess_table(fresh_db):
