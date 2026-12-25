@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.7
+
+### Bug Fixes
+
+- Preserve ownership checks when retrying scoped writes ([#34](https://github.com/AnswerDotAI/apswutils/pull/34)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.6
 
 ### Bug Fixes
