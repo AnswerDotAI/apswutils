@@ -67,7 +67,7 @@ def test_upsert_all_not_null(fresh_db):
     with pytest.raises(NotFoundError): table.upsert({"id": 3, "age": 5}, pk="id")
 
     tasks = fresh_db["tasks"].insert(dict(id=1, owner="Alice", title="Plan", done=0), pk="id", not_null=["title"])
-    def finish(owner): tasks.insert_all([dict(id=1, owner=owner, done=1)], pk="id", upsert=True, upsert_scope=["owner"])
+    def finish(owner): tasks.insert_all([dict(id=1, owner=owner, done=1)], pk="id", upsert=True, upsert_scope=iter(["owner"]))
     with pytest.raises(NotFoundError): finish("Bob")
     finish("Alice")
     assert tasks.result == [dict(id=1, owner="Alice", title="Plan", done=1)]

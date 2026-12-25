@@ -1,12 +1,8 @@
 # apswutils
 
-> [!TIP]
->
-> ### Where to find the complete documentation for this library
->
-> If you want to learn about everything this project can do, we recommend reading the Python library section of the sqlite-utils project [here](https://sqlite-utils.datasette.io/en/stable/python-api.html).
->
-> This project wouldn’t exist without Simon Willison and his excellent [sqlite-utils](https://github.com/simonw/sqlite-utils) project. Most of this project is his code, with some minor changes made to it.
+APSWUtils runs the [sqlite-minutils database, table and view API](https://AnswerDotAI.github.io/sqlite-minutils/api/db.html) on APSW. You can pass an existing `apsw.Connection` to `Database`. `execute` accepts multiple SQL statements and returns an `apsw.Cursor`.
+
+Both libraries derive from Simon Willison’s [sqlite-utils](https://github.com/simonw/sqlite-utils). See its [Python guide](https://sqlite-utils.datasette.io/en/stable/python-api.html) for more examples.
 
 ## Install
 
