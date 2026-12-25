@@ -11,7 +11,7 @@ license = "Apache-2.0"
 authors = [{name = "Daniel and Audrey Roy Greenfeld, and Jeremy Howard", email = "info@fast.ai"}]
 keywords = ['python', 'sqlite', 'apsw']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
-dependencies = ['fastcore', 'apsw']
+dependencies = ['fastcore', 'apsw', 'sqlite-minutils>=4.0.6']
 version = "0.1.6"
 
 [project.urls]
