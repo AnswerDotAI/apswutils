@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.1.9
+
+### Bug Fixes
+
+- Respect the APSW connection's variable limit when batching inserts ([#36](https://github.com/AnswerDotAI/apswutils/pull/36)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.8
 
 ### Bug Fixes
