@@ -117,9 +117,9 @@ def test_upsert_with_hash_id_columns(fresh_db, hash_id):
     assert table.result == list(table.rows) == [dict(expected, c=4)]
     batch = dict(extracts={}, chunk=[row, dict(row, c=5)], all_columns=[key, *row], hash_id=key,
                  upsert=True, pk=key, conversions={}, replace=False, ignore=False)
-    [query] = table.build_insert_queries_and_params(hash_id_columns=iter(("a", "b")), **batch)
-    assert fresh_db.execute_returning_dicts(*query) == [expected, dict(expected, c=5)]
     fresh_db.conn.limit(apsw.SQLITE_LIMIT_VARIABLE_NUMBER, 4)
+    queries = table.build_insert_queries_and_params(hash_id_columns=iter(("a", "b")), **batch)
+    assert [r for q in queries for r in fresh_db.execute_returning_dicts(*q)] == [expected, dict(expected, c=5)]
     assert table.insert_chunk(alter=False, hash_id_columns=iter(("a", "b")), **batch) == [expected, dict(expected, c=5)]
 
 

@@ -66,6 +66,7 @@ class Database(_db.Database):
         if uri: return apsw.Connection(filename, flags=apsw.SQLITE_OPEN_URI | apsw.SQLITE_OPEN_READWRITE)
         return apsw.Connection(filename)
 
+    def _variable_limit(self): return self.conn.limit(apsw.SQLITE_LIMIT_VARIABLE_NUMBER)
     def _set_recursive_triggers(self, enabled): self.conn.pragma('recursive_triggers', enabled)
     def _pragma(self, *args): return self.conn.pragma(*args)
     def _create_function(self, name, arity, fn, **kwargs): self.conn.create_scalar_function(name, fn, arity, **kwargs)
